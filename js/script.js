@@ -100,7 +100,7 @@ var PROJECTS = [
   },
   {
     cat: "uiux",
-    img: "burgergo",
+    img: "burgergo-ui",
     title: "BurgerGo",
     sub: "",
     color: "#f2c94c",
@@ -132,7 +132,7 @@ var PROJECTS = [
   },
   {
     cat: "uiux",
-    img: "burgergo-accessibility",
+    img: "burgergo-ux",
     title: "BurgerGo",
     sub: "",
     color: "#f4a28c",
