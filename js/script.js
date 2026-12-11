@@ -180,34 +180,195 @@ var PROJECTS = [
   }
 ];
 
+function buildCardHTML(p) {
+  var tagsHtml = "";
+  for (var t = 0; t < p.tags.length; t++) {
+    tagsHtml += '<span class="tag">' + p.tags[t] + "</span>";
+  }
+  var subHtml = p.sub ? " <small>" + p.sub + "</small>" : "";
+  var hasExt = /\.(jpe?g|png|webp)$/i.test(p.img);
+  var primarySrc = hasExt
+    ? "assets/img/" + p.img
+    : "assets/img/" + p.img + ".jpg";
+  var fallbackSrc = "assets/img/" + p.img + ".png";
+  var onErrorAttr = hasExt
+    ? ""
+    : ' onerror="if(!this.dataset.triedPng){this.dataset.triedPng=1;this.src=\'' + fallbackSrc + '\';}"';
+
+  return (
+    '<article class="card" data-cat="' + p.cat + '" style="--tc:' + p.color + ";--ta:" + p.alpha + '%;">' +
+      '<img src="' + primarySrc + '" alt="' + p.title + ' project cover"' + onErrorAttr + ">" +
+      "<h3>" + p.title + subHtml + "</h3>" +
+      "<p>" + p.desc + "</p>" +
+      '<div class="tags">' + tagsHtml + "</div>" +
+      '<a class="btn btn-solid" href="' + p.url + '">View <i class="ic ic-arrow"></i></a>' +
+    "</article>"
+  );
+}
+
 function renderProjects(grid) {
   var html = "";
   for (var i = 0; i < PROJECTS.length; i++) {
-    var p = PROJECTS[i];
-    var tagsHtml = "";
-    for (var t = 0; t < p.tags.length; t++) {
-      tagsHtml += '<span class="tag">' + p.tags[t] + "</span>";
-    }
-    var subHtml = p.sub ? " <small>" + p.sub + "</small>" : "";
-    var hasExt = /\.(jpe?g|png|webp)$/i.test(p.img);
-    var primarySrc = hasExt
-      ? "assets/img/" + p.img
-      : "assets/img/" + p.img + ".jpg";
-    var fallbackSrc = "assets/img/" + p.img + ".png";
-    var onErrorAttr = hasExt
-      ? ""
-      : ' onerror="if(!this.dataset.triedPng){this.dataset.triedPng=1;this.src=\'' + fallbackSrc + '\';}"';
-
-    html +=
-      '<article class="card" data-cat="' + p.cat + '" style="--tc:' + p.color + ";--ta:" + p.alpha + '%;">' +
-        '<img src="' + primarySrc + '" alt="' + p.title + ' project cover"' + onErrorAttr + ">" +
-        "<h3>" + p.title + subHtml + "</h3>" +
-        "<p>" + p.desc + "</p>" +
-        '<div class="tags">' + tagsHtml + "</div>" +
-        '<a class="btn btn-solid" href="' + p.url + '">View <i class="ic ic-arrow"></i></a>' +
-      "</article>";
+    html += buildCardHTML(PROJECTS[i]);
   }
   grid.innerHTML = html;
+}
+
+function initFeaturedAutoScroll(featuredGrid) {
+  var existingTitles = {};
+  var existingHeadings = featuredGrid.querySelectorAll(".card h3");
+  for (var h = 0; h < existingHeadings.length; h++) {
+    var key = existingHeadings[h].textContent.replace(/\s+/g, " ").trim().toLowerCase();
+    existingTitles[key] = true;
+  }
+
+  var extraHtml = "";
+  for (var i = 0; i < PROJECTS.length; i++) {
+    var p = PROJECTS[i];
+    var fullTitle = (p.title + " " + (p.sub || "")).replace(/\s+/g, " ").trim().toLowerCase();
+    if (!existingTitles[fullTitle]) {
+      extraHtml += buildCardHTML(p);
+    }
+  }
+
+  if (extraHtml) {
+    var temp = document.createElement("div");
+    temp.innerHTML = extraHtml;
+    while (temp.firstElementChild) {
+      featuredGrid.appendChild(temp.firstElementChild);
+    }
+  }
+
+  featuredGrid.classList.add("is-marquee");
+
+  var originals = Array.prototype.slice.call(featuredGrid.children);
+  for (var c = 0; c < originals.length; c++) {
+    var clone = originals[c].cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    featuredGrid.appendChild(clone);
+  }
+
+  var stage = document.createElement("div");
+  stage.className = "featured-stage";
+  featuredGrid.parentNode.insertBefore(stage, featuredGrid);
+  stage.appendChild(featuredGrid);
+
+  var prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "featured-nav is-prev";
+  prevBtn.setAttribute("data-dir", "-1");
+  prevBtn.setAttribute("aria-label", "Previous project");
+  prevBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>';
+
+  var nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "featured-nav is-next";
+  nextBtn.setAttribute("data-dir", "1");
+  nextBtn.setAttribute("aria-label", "Next project");
+  nextBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>';
+
+  stage.appendChild(prevBtn);
+  stage.appendChild(nextBtn);
+
+  var offset = 0;
+  var hoverPaused = false;
+  var manualPauseUntil = 0;
+  var lastTime = performance.now();
+  var speedPxPerSec = 45;
+  var snapTimer = null;
+  var originalCount = originals.length;
+  var currentSlot = 0;
+
+  function getStepWidth() {
+    var cards = featuredGrid.querySelectorAll(".card");
+    if (!cards.length) return 540;
+    var gap = parseFloat(window.getComputedStyle(featuredGrid).gap) || 0;
+    return cards[0].offsetWidth + gap;
+  }
+
+  function applyTransform(useTransition) {
+    featuredGrid.style.transition = useTransition
+      ? "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)"
+      : "";
+    featuredGrid.style.transform = "translate3d(" + (-offset) + "px, 0, 0)";
+  }
+
+  function nudge(direction) {
+    var stepSize = getStepWidth();
+    if (stepSize <= 0 || originalCount <= 0) return;
+
+    currentSlot = Math.round(offset / stepSize) + direction;
+
+    if (currentSlot < 0) {
+      currentSlot += originalCount;
+      offset = currentSlot * stepSize;
+      applyTransform(false);
+      featuredGrid.getBoundingClientRect();
+    } else if (currentSlot >= originalCount) {
+      currentSlot -= originalCount;
+      offset = currentSlot * stepSize;
+      applyTransform(false);
+      featuredGrid.getBoundingClientRect();
+    }
+
+    offset = currentSlot * stepSize;
+    applyTransform(true);
+
+    manualPauseUntil = performance.now() + 5000;
+
+    if (snapTimer) clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () {
+      applyTransform(false);
+      lastTime = performance.now();
+    }, 460);
+  }
+
+  prevBtn.addEventListener("click", function () {
+    nudge(-1);
+  });
+  nextBtn.addEventListener("click", function () {
+    nudge(1);
+  });
+
+  var prefersReduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  featuredGrid.addEventListener("mouseenter", function () {
+    hoverPaused = true;
+  });
+  featuredGrid.addEventListener("mouseleave", function () {
+    hoverPaused = false;
+    lastTime = performance.now();
+  });
+  featuredGrid.addEventListener("focusin", function () {
+    hoverPaused = true;
+  });
+  featuredGrid.addEventListener("focusout", function () {
+    hoverPaused = false;
+    lastTime = performance.now();
+  });
+
+  function step(now) {
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    var isManuallyPaused = now < manualPauseUntil;
+
+    if (!hoverPaused && !isManuallyPaused) {
+      offset += speedPxPerSec * dt;
+      var loopWidth = originalCount * getStepWidth();
+      if (loopWidth > 0 && offset >= loopWidth) {
+        offset -= loopWidth;
+      }
+      featuredGrid.style.transform = "translate3d(" + (-offset) + "px, 0, 0)";
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
 }
 
 function initFilters(grid) {
@@ -255,7 +416,7 @@ var CONTACT_HTML =
       '<a class="social be" href="https://www.behance.net/harshaliduse" aria-label="Behance">Bē</a>' +
     "</div>" +
     '<div class="hero-cta">' +
-      '<a class="btn btn-ghost" href="assets/Harshali-Resume.pdf" download>Resume <i class="ic ic-download"></i></a>' +
+      '<a class="btn btn-ghost" href="assets/Harshali-Resume.pdf" target="_blank" rel="noopener">Resume <i class="ic ic-download"></i></a>' +
       '<a class="btn btn-light" href="projects.html">View Work <i class="ic ic-arrow"></i></a>' +
     "</div>" +
   "</aside>";
@@ -312,6 +473,11 @@ document.addEventListener("DOMContentLoaded", function () {
   if (grid) {
     renderProjects(grid);
     initFilters(grid);
+  }
+
+  var featuredGrid = document.querySelector("#featured .cards3");
+  if (featuredGrid) {
+    initFeaturedAutoScroll(featuredGrid);
   }
 
   document.addEventListener("click", function (e) {
