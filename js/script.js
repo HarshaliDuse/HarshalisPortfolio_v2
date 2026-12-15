@@ -6,64 +6,16 @@ var PROJECTS = [
     img: "corehealth-ux",
     title: "CoreHealth",
     sub: "",
-    color: "#27ae60",
-    alpha: 15,
-    url: "#",
-    desc: "Explore the UX behind Project, from user research & competitor analysis to personas, empathy mapping, card sorting, IA, user flows, & wireframes.",
-    tags: [
-      "UX Research",
-      "UI/UX Design",
-      "User Experience",
-      "Wireframing",
-      "Information Architecture"
-    ]
-  },
-  {
-    cat: "uiux",
-    img: "corehealth-ui",
-    title: "CoreHealth",
-    sub: "",
     color: "#2d9cdb",
     alpha: 16,
     url: "#",
-    desc: "Explore CoreHealth's final UI, featuring activity tracking, challenges, leaderboards, rewards, and community.",
+    desc: "Explore CoreHealth's UX research, design, and activity tracking experience with challenges, rewards, and leaderboards.",
     tags: [
-      "UI Design",
+      "UX Research",
+      "UI/UX Design",
+      "Wireframing",
       "Mobile App",
-      "Health & Fitness",
-      "Visual Design"
-    ]
-  },
-  {
-    cat: "uiux",
-    img: "kia-seltos",
-    title: "KIA Seltos",
-    sub: "(Usability Testing)",
-    color: "#9b51e0",
-    alpha: 18,
-    url: "#",
-    desc: "Improving the in-car dashboard experience through usability testing to make controls more intuitive, accessible, and easy to use.",
-    tags: [
-      "Usability Testing",
-      "UX Design",
-      "UX Analysis",
-      "Interaction Design"
-    ]
-  },
-  {
-    cat: "uiux",
-    img: "immersive",
-    title: "Immersive Experiences",
-    sub: "",
-    color: "#f2c94c",
-    alpha: 24,
-    url: "#",
-    desc: "Exploring a virtual shopping experience for IKEA, making product discovery more interactive and engaging.",
-    tags: [
-      "Virtual Experience",
-      "UX Design",
-      "UI Design",
-      "Interaction Design"
+      "Health & Fitness"
     ]
   },
   {
@@ -100,50 +52,18 @@ var PROJECTS = [
   },
   {
     cat: "uiux",
-    img: "burgergo-ui",
-    title: "BurgerGo",
-    sub: "",
-    color: "#f2c94c",
-    alpha: 24,
-    url: "#",
-    desc: "Designing a convenient food-ordering experience with intuitive navigation and a smooth, user-friendly interface.",
-    tags: [
-      "UX Research",
-      "UI Design",
-      "Wireframing",
-      "Interaction Design"
-    ]
-  },
-  {
-    cat: "web",
-    img: "unique-flowers-sm",
-    title: "Unique Flowers",
-    sub: "(Web Design)",
-    color: "#f4a28c",
-    alpha: 22,
+    img: "kia-seltos",
+    title: "KIA Seltos",
+    sub: "(Usability Testing)",
+    color: "#9b51e0",
+    alpha: 18,
     url: "#",
     desc: "Improving the in-car dashboard experience through usability testing to make controls more intuitive, accessible, and easy to use.",
     tags: [
-      "UX Research",
-      "UI Design",
-      "Wireframing",
-      "Prototyping"
-    ]
-  },
-  {
-    cat: "uiux",
-    img: "burgergo-ux",
-    title: "BurgerGo",
-    sub: "",
-    color: "#f4a28c",
-    alpha: 22,
-    url: "#",
-    desc: "Designing clearer interfaces through accessible typography, color contrast, intuitive navigation, and thoughtful interactions.",
-    tags: [
-      "UX Research",
-      "UI Design",
-      "Wireframing",
-      "Accessibility"
+      "Usability Testing",
+      "UX Design",
+      "UX Analysis",
+      "Interaction Design"
     ]
   },
   {
@@ -160,22 +80,6 @@ var PROJECTS = [
       "UX Research",
       "Field Study",
       "Case Study"
-    ]
-  },
-  {
-    cat: "graphic",
-    img: "maheshwar",
-    title: "Maheshwar",
-    sub: "(Case Study)",
-    color: "#2d9cdb",
-    alpha: 16,
-    url: "#",
-    desc: "An exploration of Maheshwar's rich cultural heritage, historical architecture, traditions shaped by the Holkar dynasty and Rajmata Ahilya Devi Holkar.",
-    tags: [
-      "Ethnographic Research",
-      "Cultural Research",
-      "Historical Research",
-      "Visual Doc"
     ]
   }
 ];
@@ -197,14 +101,19 @@ function buildCardHTML(p) {
 
   return (
     '<article class="card" data-cat="' + p.cat + '" style="--tc:' + p.color + ";--ta:" + p.alpha + '%;">' +
-      '<img src="' + primarySrc + '" alt="' + p.title + ' project cover"' + onErrorAttr + ">" +
+      '<div class="card-media">' +
+        '<img src="' + primarySrc + '" alt="' + p.title + ' project cover"' + onErrorAttr + ">" +
+        '<div class="card-media-overlay">' +
+          '<a class="card-view-details" href="' + p.url + '">View Details <i class="ic ic-arrow"></i></a>' +
+        "</div>" +
+      "</div>" +
       "<h3>" + p.title + subHtml + "</h3>" +
       "<p>" + p.desc + "</p>" +
       '<div class="tags">' + tagsHtml + "</div>" +
-      '<a class="btn btn-solid" href="' + p.url + '">View <i class="ic ic-arrow"></i></a>' +
     "</article>"
   );
 }
+
 
 function renderProjects(grid) {
   var html = "";
@@ -215,6 +124,12 @@ function renderProjects(grid) {
 }
 
 function initFeaturedAutoScroll(featuredGrid) {
+  var homeFeaturedTitles = {
+    "food junction (redesign)": true,
+    "pune metro (service design)": true,
+    "corehealth": true
+  };
+
   var existingTitles = {};
   var existingHeadings = featuredGrid.querySelectorAll(".card h3");
   for (var h = 0; h < existingHeadings.length; h++) {
@@ -226,7 +141,7 @@ function initFeaturedAutoScroll(featuredGrid) {
   for (var i = 0; i < PROJECTS.length; i++) {
     var p = PROJECTS[i];
     var fullTitle = (p.title + " " + (p.sub || "")).replace(/\s+/g, " ").trim().toLowerCase();
-    if (!existingTitles[fullTitle]) {
+    if (homeFeaturedTitles[fullTitle] && !existingTitles[fullTitle]) {
       extraHtml += buildCardHTML(p);
     }
   }
