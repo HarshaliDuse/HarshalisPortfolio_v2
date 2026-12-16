@@ -304,75 +304,59 @@ function initFilters(grid) {
 }
 
 var CONTACT_HTML =
-  '<form class="contact-form" id="contact-form" novalidate>' +
+  '<div class="contact-card">' +
     '<img class="contact-girl" src="assets/img/contact-girl.png" alt="">' +
     '<img class="paper-plane" src="assets/img/paper-plane.png" alt="">' +
-    '<h2>Have an idea?<br>Let’s turn it into an <span class="accent">experience.</span></h2>' +
-    '<p class="open-badge">Open To Full-Time Opportunities</p>' +
-    '<label class="field"><span>Your Full Name</span><input name="name" autocomplete="name" required><p class="err" aria-live="polite"></p></label>' +
-    '<label class="field"><span>Your Email</span><input name="email" type="email" autocomplete="email" required><p class="err" aria-live="polite"></p></label>' +
-    '<label class="field"><span>Subject</span><input name="subject" required><p class="err" aria-live="polite"></p></label>' +
-    '<label class="field"><span>Your Message</span><textarea name="message" required></textarea><p class="err" aria-live="polite"></p></label>' +
-    '<button class="btn btn-solid" type="submit">Submit <i class="ic ic-send"></i></button>' +
-    '<p class="form-status" role="status"></p>' +
-  "</form>" +
-  '<aside class="contact-info">' +
-    "<h2>Let’s Create<br><u>Impactful</u><br>Experiences together.</h2>" +
-    "<hr>" +
-    "<p>I’m always open to discussing new project,<br>Creative ideas, or opportunities<br>to be part of your vision.</p>" +
-    '<ul class="contact-list">' +
-      '<li><span class="dot dot-pin"><i class="ic ic-pin"></i></span>Pune, India</li>' +
-      '<li><span class="dot"><img src="assets/img/gmail.png" alt=""></span><a href="mailto:harshaliduse03@gmail.com">harshaliduse03@gmail.com</a></li>' +
-      '<li><span class="dot dot-phone"><i class="ic ic-phone"></i></span><a href="tel:+9011793885">9011793885</a></li>' +
-    "</ul>" +
-    "<h3>Let’s Connect</h3>" +
-    '<div class="socials">' +
-      '<a class="social li" href="https://www.linkedin.com/in/harshali-duse-27a33728b" aria-label="LinkedIn">in</a>' +
-      '<a class="social be" href="https://www.behance.net/harshaliduse" aria-label="Behance">Bē</a>' +
-    "</div>" +
-    '<div class="hero-cta">' +
-      '<a class="btn btn-ghost" href="assets/Harshali-Resume.pdf" target="_blank" rel="noopener">Resume <i class="ic ic-download"></i></a>' +
-      '<a class="btn btn-light" href="projects.html">View Work <i class="ic ic-arrow"></i></a>' +
-    "</div>" +
-  "</aside>";
+    '<div class="contact-left">' +
+      '<h2>Let’s Work Together</h2>' +
+      '<p>Have a project in mind or want to collaborate? I’d love to hear from you. Let’s create something amazing together.</p>' +
+      '<div class="contact-socials">' +
+        '<a class="contact-circle-btn" href="https://www.behance.net/harshaliduse" target="_blank" rel="noopener" aria-label="Behance">Bē</a>' +
+        '<a class="contact-circle-btn" href="https://www.linkedin.com/in/harshali-duse-27a33728b" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>' +
+      '</div>' +
+    '</div>' +
+    '<form class="contact-right" id="contact-form" novalidate>' +
+      '<label class="sr-only" for="contact-message">Your message</label>' +
+      '<textarea id="contact-message" name="message" placeholder="Your message..." required></textarea>' +
+      '<p class="err" aria-live="polite"></p>' +
+      '<button class="contact-submit" type="submit">Get in Touch</button>' +
+      '<p class="form-status" role="status" aria-live="polite"></p>' +
+    '</form>' +
+  '</div>';
 
 function initContactForm(form) {
-  function check(field) {
-    var val = field.value.trim();
-    var msg = "";
-    if (field.name === "name" && !val) msg = "Please enter your name.";
-    if (field.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) msg = "Please enter a valid email address.";
-    if (field.name === "subject" && !val) msg = "Please add a subject.";
-    if (field.name === "message" && val.length < 10) msg = "Please write at least 10 characters.";
+  var textarea = form.querySelector('textarea[name="message"]');
+  var errEl = form.querySelector(".err");
+  var statusEl = form.querySelector(".form-status");
 
-    var box = field.closest(".field");
-    box.classList.toggle("invalid", Boolean(msg));
-    box.querySelector(".err").textContent = msg;
+  function validateMessage() {
+    var val = textarea.value.trim();
+    var msg = "";
+    if (!val) {
+      msg = "Please write a message before sending.";
+    } else if (val.length < 5) {
+      msg = "Please enter at least 5 characters.";
+    }
+    form.classList.toggle("invalid", Boolean(msg));
+    errEl.textContent = msg;
     return !msg;
   }
 
-  var fields = form.querySelectorAll("input, textarea");
-  for (var i = 0; i < fields.length; i++) {
-    fields[i].addEventListener("blur", function () { check(this); });
-  }
+  textarea.addEventListener("blur", validateMessage);
+  textarea.addEventListener("input", function () {
+    if (form.classList.contains("invalid")) {
+      validateMessage();
+    }
+  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var status = form.querySelector(".form-status");
-    var allOk = true;
-    var firstBad = null;
-    for (var j = 0; j < fields.length; j++) {
-      if (!check(fields[j])) {
-        allOk = false;
-        if (!firstBad) firstBad = fields[j];
-      }
-    }
-    if (!allOk) {
-      status.textContent = "";
-      if (firstBad) firstBad.focus();
+    if (!validateMessage()) {
+      statusEl.textContent = "";
+      textarea.focus();
       return;
     }
-    status.textContent = "Thanks! Your message is ready to send — connect a form service to deliver it.";
+    statusEl.textContent = "Thanks! Your message is ready — email harshaliduse03@gmail.com or connect your form handler.";
     form.reset();
   });
 }
@@ -400,3 +384,4 @@ document.addEventListener("DOMContentLoaded", function () {
     if (link) e.preventDefault();
   });
 });
+
