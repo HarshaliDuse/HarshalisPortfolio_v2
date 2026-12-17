@@ -21,16 +21,31 @@
 </head>
 
 <body data-page="projects">
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <a class="logo" href="index.html" aria-label="Home">
       <img src="assets/img/logo.png" alt="HD logo">
     </a>
 
-    <nav class="nav-pill" aria-label="Main">
-      <a href="index.html">About Me</a>
-      <a href="projects.html" aria-current="page">Projects</a>
+    <nav class="nav-dock" aria-label="Main">
+      <div class="nav-dock-inner">
+        <a class="nav-brand-logo" href="index.html" aria-label="HD Home">
+          <img src="assets/img/logo.png" alt="" aria-hidden="true">
+        </a>
+
+        <div class="nav-links" aria-hidden="false">
+          <a href="index.html">About Me</a>
+          <a href="projects.html" aria-current="page">Projects</a>
+          <a class="nav-contact-pill" href="#contact">Contact</a>
+        </div>
+
+        <a class="nav-status" href="#contact" aria-label="Available for work — jump to contact">
+          <span class="nav-status-text">Available for work</span>
+          <span class="nav-status-dot" aria-hidden="true"></span>
+        </a>
+      </div>
     </nav>
   </header>
+
 
   <main>
     <!-- Project Filters -->

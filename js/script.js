@@ -3,6 +3,7 @@
 var PROJECTS = [
   {
     cat: "uiux",
+    cats: ["uiux", "web"],
     img: "corehealth-ux",
     title: "CoreHealth",
     sub: "",
@@ -36,6 +37,7 @@ var PROJECTS = [
   },
   {
     cat: "uiux",
+    cats: ["uiux", "web"],
     img: "pune-metro",
     title: "Pune Metro",
     sub: "(Service Design)",
@@ -84,6 +86,7 @@ var PROJECTS = [
   }
 ];
 
+
 function buildCardHTML(p) {
   var tagsHtml = "";
   for (var t = 0; t < p.tags.length; t++) {
@@ -98,9 +101,10 @@ function buildCardHTML(p) {
   var onErrorAttr = hasExt
     ? ""
     : ' onerror="if(!this.dataset.triedPng){this.dataset.triedPng=1;this.src=\'' + fallbackSrc + '\';}"';
+  var catsAttr = p.cats ? p.cats.join(" ") : p.cat;
 
   return (
-    '<article class="card" data-cat="' + p.cat + '" style="--tc:' + p.color + ";--ta:" + p.alpha + '%;">' +
+    '<article class="card" data-cat="' + p.cat + '" data-cats="' + catsAttr + '" style="--tc:' + p.color + ";--ta:" + p.alpha + '%;">' +
       '<div class="card-media">' +
         '<img src="' + primarySrc + '" alt="' + p.title + ' project cover"' + onErrorAttr + ">" +
         '<div class="card-media-overlay">' +
@@ -296,8 +300,9 @@ function initFilters(grid) {
       var filter = this.getAttribute("data-filter");
       var cards = grid.querySelectorAll(".card");
       for (var k = 0; k < cards.length; k++) {
-        var cat = cards[k].getAttribute("data-cat");
-        cards[k].hidden = filter !== "all" && cat !== filter;
+        var rawCats = cards[k].getAttribute("data-cats") || cards[k].getAttribute("data-cat") || "";
+        var catList = rawCats.split(/\s+/);
+        cards[k].hidden = filter !== "all" && catList.indexOf(filter) === -1;
       }
     });
   }
@@ -379,9 +384,46 @@ document.addEventListener("DOMContentLoaded", function () {
     initFeaturedAutoScroll(featuredGrid);
   }
 
+  var navDock = document.querySelector(".nav-dock");
+  var siteHeader = document.querySelector(".site-header");
+  if (navDock) {
+    var scrollThreshold = 80;
+    var ticking = false;
+
+    function updateDockOnScroll() {
+      var scrolled = window.scrollY > scrollThreshold;
+      navDock.classList.toggle("is-scrolled", scrolled);
+      if (siteHeader) {
+        siteHeader.classList.toggle("is-scrolled", scrolled);
+      }
+      ticking = false;
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        window.requestAnimationFrame(updateDockOnScroll);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    updateDockOnScroll();
+  }
+
+  var contactLinks = document.querySelectorAll('a[href="#contact"]');
+  for (var c = 0; c < contactLinks.length; c++) {
+    contactLinks[c].addEventListener("click", function (e) {
+      var target = document.getElementById("contact");
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
   document.addEventListener("click", function (e) {
     var link = e.target.closest('a[href="#"]');
     if (link) e.preventDefault();
   });
 });
+
 

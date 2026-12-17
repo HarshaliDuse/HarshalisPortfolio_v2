@@ -181,53 +181,212 @@
     background: #fff;
   }
   
-  /* =========================
-     4. Header and Navigation
+    /* =========================
+     4. Header and Floating Dock
      ========================= */
+
+     .site-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(72 * var(--u)) var(--pad) 0;
+      height: calc(210 * var(--u));
+      z-index: 100;
+    }
   
-  .site-header {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    padding: calc(108 * var(--u)) var(--pad) 0;
-    height: calc(240 * var(--u));
-  }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease;
+    }
   
-  .logo img {
-    height: calc(106 * var(--u));
-    width: auto;
-  }
+    .logo img {
+      height: calc(92 * var(--u));
+      width: auto;
+    }
   
-  .nav-pill {
-    position: absolute;
-    left: 50%;
-    top: calc(123 * var(--u));
-    transform: translateX(-50%);
-    display: flex;
-    width: calc(591 * var(--u));
-    height: calc(88 * var(--u));
-    border-radius: 999px;
-    background: var(--sage);
-    overflow: hidden;
-  }
+    .nav-dock {
+      position: fixed;
+      top: calc(76 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      transition:
+        top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   
-  .nav-pill a {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    font-size: calc(41 * var(--u));
-    border-radius: 999px;
-    transition: background 0.25s, color 0.25s;
-  }
+    .nav-dock-inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: calc(88 * var(--u));
+      padding: calc(10 * var(--u)) calc(14 * var(--u));
+      border-radius: 999px;
+      background: #141618;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      transition:
+        padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.35s ease,
+        box-shadow 0.35s ease;
+    }
   
-  .nav-pill a[aria-current="page"] {
-    background: var(--teal);
-    color: #fff;
-  }
+    /* HD logo hidden inside the dock until scrolled */
+    .nav-brand-logo {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0;
+      opacity: 0;
+      margin-right: 0;
+      transform: translateX(calc(-420 * var(--u)));
+      transition:
+        width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        margin-right 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
   
-  .nav-pill a:not([aria-current]):hover {
-    background: rgba(58, 107, 114, 0.18);
-  }
+    .nav-brand-logo img {
+      width: calc(64 * var(--u));
+      height: calc(64 * var(--u));
+      border-radius: 50%;
+      background: #fff;
+      padding: calc(8 * var(--u));
+      object-fit: contain;
+    }
+  
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      transition:
+        opacity 0.28s ease,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(68 * var(--u));
+      padding: 0 calc(28 * var(--u));
+      border-radius: 999px;
+      font-size: max(14px, calc(28 * var(--u)));
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease;
+    }
+  
+    .nav-links a[aria-current="page"] {
+      background: var(--teal);
+      color: #fff;
+    }
+  
+    .nav-links a:not([aria-current="page"]):hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+  
+    .nav-links a.nav-contact-pill {
+      background: #fff;
+      color: #141618;
+      font-weight: 600;
+    }
+  
+    .nav-links a.nav-contact-pill:hover {
+      background: var(--sage);
+      color: #000;
+    }
+  
+    /* Scrolled "Available for work" state */
+    .nav-status {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(18 * var(--u));
+      padding: 0 calc(28 * var(--u)) 0 calc(92 * var(--u));
+      font-size: max(15px, calc(30 * var(--u)));
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition:
+        opacity 0.32s ease 0.08s,
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+    }
+  
+    .nav-status-dot {
+      width: calc(16 * var(--u));
+      height: calc(16 * var(--u));
+      min-width: 10px;
+      min-height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(11, 222, 102, 0.65);
+      animation: statusPulse 2.2s infinite;
+    }
+  
+    @keyframes statusPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(11, 222, 102, 0.65);
+      }
+      70% {
+        box-shadow: 0 0 0 9px rgba(11, 222, 102, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(11, 222, 102, 0);
+      }
+    }
+  
+    /* Active scrolled state */
+    .nav-dock.is-scrolled {
+      top: calc(28 * var(--u));
+    }
+  
+    .nav-dock.is-scrolled .nav-brand-logo {
+      width: calc(68 * var(--u));
+      margin-right: calc(10 * var(--u));
+      opacity: 1;
+      transform: translateX(0);
+    }
+  
+    .nav-dock.is-scrolled .nav-links {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+  
+    .nav-dock.is-scrolled .nav-status {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+  
+    .site-header.is-scrolled .logo {
+      opacity: 0;
+      transform: translateX(calc(120 * var(--u))) scale(0.8);
+      pointer-events: none;
+    }
+  
   
   /* =========================
      5. Hero Section
@@ -1253,7 +1412,7 @@
   }
   
   #contact.after-projects {
-    margin-top: calc(300 * var(--u));
+    margin-top: calc(450 * var(--u));
   }
   
   /* =========================
